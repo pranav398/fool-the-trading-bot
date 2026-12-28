@@ -1,0 +1,408 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.78in,top=0.72in,bottom=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{pgfplots}
+\usepackage{titlesec}
+
+\pgfplotsset{compat=1.18}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue, pdftitle={Fooling the Trading Bot - Project Report}, pdfauthor={Pranav Bagrecha}}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\headheight}{13pt}
+\setlength{\textfloatsep}{7pt}
+\setlength{\intextsep}{6pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=1pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=1pt,topsep=2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Fooling the Trading Bot}
+\fancyhead[R]{\small Mid Project Report}
+\fancyfoot[L]{\small Pranav Bagrecha | Winter in Data Science}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firstpage}{
+    \fancyhf{}
+    \fancyfoot[L]{\small Pranav Bagrecha | Winter in Data Science}
+    \fancyfoot[R]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+\titleformat{\section}
+    {\large\bfseries}
+    {\thesection.}{0.5em}{}
+
+\titleformat{\subsection}
+    {\normalsize\bfseries}
+    {\thesubsection}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\begin{document}
+
+\thispagestyle{firstpage}
+\begin{center}
+    {\Large\bfseries WiDS - Fooling the Trading Bot}
+
+    \vspace{0.15cm}
+
+    {\large Mid Project Report}
+
+    \vspace{0.35cm}
+
+    \rule{0.8\textwidth}{0.5pt}
+
+    \vspace{0.3cm}
+
+    \begin{tabular}{rl}
+        \textbf{Name:} & Pranav Bagrecha \\[3pt]
+        \textbf{Roll Number:} & 26B1043 \\[3pt]
+        \textbf{GitHub Fork:} &
+        \href{https://github.com/pranav398/fool-the-trading-bot}
+        {github.com/pranav398/fool-the-trading-bot}
+    \end{tabular}
+
+    \vspace{0.3cm}
+
+    \rule{0.8\textwidth}{0.5pt}
+
+\end{center}
+
+\vspace{0.15cm}
+
+\section*{Introduction}
+
+The first three weeks of this project introduced me to the process of \textbf{building a trading bot}, starting from analysing market data and eventually using machine learning models to make trading decisions.
+
+Initially, I thought the main challenge would be predicting whether the price would go up or down. However, the experiments in Week 2 showed that prediction is only one part of the problem. Even a reasonably accurate model can lose money depending on how it executes its trades.
+
+Another interesting aspect was understanding how the bot itself could potentially be fooled. Since it makes decisions using information available in the order book, manipulating that information can influence its behaviour.
+
+This report describes the concepts I explored, the results I obtained and some of the questions I would like to investigate further.
+
+
+\section{Week 0: Introduction to Data Analysis and Machine Learning}
+
+Week 0 focused on becoming familiar with the tools required to work with financial data. The main libraries used were \textbf{NumPy}, \textbf{Pandas} and \textbf{Matplotlib}.
+
+\textbf{NumPy} was useful for performing calculations on arrays, while \textbf{Pandas} made it easier to work with tabular datasets. \textbf{Matplotlib} was used to visualise the data and identify patterns that were not immediately obvious from looking at numerical values.
+
+One example was calculating moving averages. A moving average smooths short-term fluctuations in a price series and makes its general direction easier to observe. For instance, a 20-day moving average considers the average price over the most recent 20 days.
+
+We also explored returns and volatility. The percentage return between two consecutive prices can be calculated as
+
+\[
+r_t = \frac{P_t-P_{t-1}}{P_{t-1}}
+\]
+
+Unlike absolute price changes, returns allow movements in assets with different price levels to be compared.
+
+\subsection{Introduction to machine learning}
+
+The next part involved training machine learning models to predict the direction of future price movements.
+
+We used features extracted from the dataset and a target representing the next price movement. \textbf{Logistic regression} was one of the first models explored.
+
+The model achieved \textbf{81.4\% accuracy} on the test dataset, compared to a \textbf{baseline accuracy} of approximately \textbf{51\%}. This suggested that the dataset contained a pattern that the model was able to identify.
+
+\subsection{Understanding overfitting}
+
+The \textbf{decision tree experiment} was particularly interesting. As the depth of the tree increased, its training accuracy also increased. An \textbf{unlimited-depth tree} eventually achieved \textbf{100\% training accuracy}.
+
+However, its \textbf{test accuracy} was only \textbf{72.4\%}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.85\textwidth,
+            height=5.5cm,
+            xlabel={Decision tree depth},
+            ylabel={Accuracy},
+            xmin=0.5, xmax=9.5,
+            ymin=0.68, ymax=1.03,
+            xtick={1,2,3,4,5,6,7,8,9},
+            xticklabels={1,2,3,4,6,8,12,16,None},
+            grid=major,
+            grid style={dashed, gray!30},
+            legend style={
+                at={(0.5,1.04)},
+                anchor=south,
+                legend columns=-1,
+                font=\small,
+                /tikz/every even column/.append style={column sep=0.4cm}
+            },
+            tick label style={font=\small}
+        ]
+            \addplot[blue, thick, mark=*] coordinates {
+                (1,.808) (2,.808) (3,.808) (4,.8107) (5,.824) (6,.8527) (7,.92) (8,.9633) (9,1.0)
+            };
+            \addlegendentry{Training accuracy}
+            
+            \addplot[red, thick, mark=square*] coordinates {
+                (1,.816) (2,.816) (3,.816) (4,.812) (5,.806) (6,.8) (7,.76) (8,.734) (9,.724)
+            };
+            \addlegendentry{Test accuracy}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Training and test accuracy for different decision tree depths.}
+    \label{fig:dt_depth_accuracy}
+\end{figure}
+
+This is an example of \textbf{overfitting}. A model with excessive depth can memorise the training examples, including random fluctuations, instead of learning patterns that generalise to unseen data.
+
+Based on the results, I would choose a \textbf{depth of 1}, since it achieved the highest \textbf{test accuracy of 81.6\%}.
+
+The random-walk experiment also demonstrated that past price movements do not necessarily contain information about future movements. Using the previous three returns to predict the next direction resulted in approximately \textbf{49.9\% accuracy}, which is essentially \textbf{random guessing}.
+
+
+\section{Week 1: Understanding Order Books}
+
+Week 1 introduced the concept of an \textbf{order book} and how orders interact to determine the execution price.
+
+An order book contains buy and sell orders at different prices. The highest available buy price is called the \textbf{best bid}, while the lowest available sell price is the \textbf{best ask}. The difference between them is the \textbf{spread}.
+
+A \textbf{market order} executes immediately against available orders, whereas a \textbf{limit order} specifies the price at which the trader is willing to buy or sell.
+
+One experiment involved executing a market buy order for 50 shares. Only 20 shares were available at the best ask of 10001, so the remaining 30 shares were executed at 10002.
+
+The average execution price was therefore
+
+\[
+P_{\text{avg}}
+=
+\frac{20(10001)+30(10002)}{50}
+=10001.6.
+\]
+
+This demonstrated \textbf{slippage}: the actual execution price was worse than the initially available best ask.
+
+What I found particularly interesting was that a large order could move the market price without necessarily changing the underlying value of the stock. The order simply \textbf{consumed available liquidity} and changed the prices at which the next trades could occur.
+
+\subsection{Order book imbalance}
+
+The main concept explored in this week was \textbf{order book imbalance}.
+
+It measures the difference between buy and sell quantities:
+
+\[
+I =
+\frac{Q_{\text{bid}}-Q_{\text{ask}}}
+{Q_{\text{bid}}+Q_{\text{ask}}}.
+\]
+
+A positive imbalance indicates greater displayed buy quantity, while a negative imbalance indicates greater displayed sell quantity.
+
+The notebook compared Level-1 imbalance with imbalance calculated across five price levels.
+
+\begin{table}[H]
+\centering
+\caption{Correlation between order book imbalance and the next price movement.}
+\begin{tabular}{lc}
+\toprule
+\textbf{Feature} & \textbf{Correlation} \\
+\midrule
+Level-1 imbalance & 0.324 \\
+Five-level imbalance & 0.158 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The immediate order-book imbalance had a stronger correlation with the next price movement.
+
+Another observation was that the strongest positive imbalance bucket had an average next movement of \textbf{+0.392 ticks}, while the strongest negative bucket had an average movement of \textbf{-0.333 ticks}.
+
+Since I already knew how the simulated dataset had been generated, I expected some relationship between imbalance and price movement. What interested me more was that the model was actually able to identify this relationship.
+
+\subsection{The fake order experiment}
+
+One experiment involved adding a \textbf{fake buy order} of 500 shares to the best bid.
+
+This changed the measured imbalance from \textbf{0.20 to 0.93}, even though the underlying market conditions had not genuinely changed.
+
+Initially, I did not completely understand how this could be used to fool a trading bot. However, after studying the Week 2 experiments, the idea became much clearer.
+
+If a bot makes decisions primarily using order book imbalance, it might interpret this \textbf{artificially increased buy quantity} as a \textbf{strong bullish signal}. An attacker could potentially exploit this behaviour by displaying large orders that are not intended to be executed.
+
+
+\section{Week 2: Building a Trading Bot}
+
+\textbf{Week 2} brought together the concepts from the previous weeks. We extracted features from the order book and trained different models to predict the direction of the next price movement.
+
+The features included \textbf{Level-1 imbalance}, \textbf{five-level imbalance}, \textbf{spread}, \textbf{momentum} and \textbf{volume}.
+
+Four approaches were compared: \textbf{a simple baseline}, \textbf{an imbalance-based rule}, \textbf{logistic regression} and \textbf{histogram gradient boosting}.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of prediction accuracy on the test dataset.}
+\begin{tabular}{lc}
+\toprule
+\textbf{Model} & \textbf{Test Accuracy} \\
+\midrule
+Baseline & 49.9\% \\
+Imbalance rule & 64.5\% \\
+Logistic regression & 65.1\% \\
+Histogram gradient boosting & 65.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Initially, I was surprised that the more complicated machine learning models barely outperformed the simple imbalance rule.
+
+However, after thinking about how the dataset was generated, this result made sense. Imbalance was the main intentional predictive pattern, while much of the remaining information was generated through random walks.
+
+Therefore, the main task for the models was to distinguish the existing pattern from randomness. In my opinion, they did this reasonably well.
+
+The gradient boosting model achieved 69.2\% training accuracy and 65.6\% test accuracy, showing that its performance on unseen data was lower than its performance on the training data.
+
+\subsection{An interesting observation about logistic regression}
+
+One result that initially confused me was the negative coefficient assigned to \texttt{imb\_5}.
+
+\textbf{Five-level imbalance} was positively correlated with the next price movement when considered independently. However, logistic regression assigned it a negative coefficient.
+
+I eventually understood that this was because the model considers all features together. Since Level-1 and five-level imbalance contain \textbf{overlapping information}, the coefficient of five-level imbalance represents its additional contribution after accounting for the other features.
+
+Thus, a negative coefficient does not necessarily mean that five-level imbalance is negatively correlated with the target.
+
+\subsection{Why correct predictions do not guarantee profit}
+
+This was probably the most important part of the entire project.
+
+A model can predict the next price movement correctly and still lose money because it does not automatically account for the \textbf{cost of executing trades}.
+
+We compared two execution strategies:
+
+\begin{itemize}
+    \item \textbf{Taker strategy:} Executes market orders immediately, usually paying the spread.
+    \item \textbf{Maker strategy:} Places limit orders and waits for other traders to execute against them.
+\end{itemize}
+
+The results were quite surprising.
+
+\begin{table}[H]
+\centering
+\caption{Performance of different trading strategies.}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Strategy} & \textbf{Trades} & \textbf{Profit (ticks)} \\
+\midrule
+Rule-based taker & 2904 & -6041 \\
+Rule-based maker & 793 & -69 \\
+Logistic taker & 2625 & -5927 \\
+Logistic maker & 685 & +436 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The logistic regression \textbf{taker bot lost 5927 ticks}, whereas the logistic regression \textbf{maker bot earned 436 ticks}.
+
+The difference was primarily due to \textbf{execution costs}. A taker repeatedly crosses the spread to enter and exit positions. Even if its predictions are reasonably accurate, these costs can exceed the profit generated by correct predictions.
+
+A maker, on the other hand, can potentially earn the spread by placing limit orders. However, there is \textbf{no guarantee} that these orders will execute.
+
+This experiment changed my understanding of what makes a trading bot successful. Prediction accuracy is important, but \textbf{execution strategy} is equally important.
+
+\subsection{Effect of prediction confidence}
+
+Another experiment involved changing the confidence threshold required before the bot placed a trade.
+
+\begin{table}[H]
+\centering
+\caption{Effect of confidence threshold on trading performance.}
+\begin{tabular}{crrr}
+\toprule
+\textbf{Threshold} & \textbf{Trades} &
+\textbf{Total Profit} & \textbf{Profit/Trade} \\
+\midrule
+0.6 & 685 & 436 & 0.64 \\
+0.7 & 356 & 406 & 1.14 \\
+0.8 & 24 & 52 & 2.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Increasing the threshold resulted in fewer trades, but the average profit per trade increased.
+
+However, at a threshold of 0.8, the bot became too selective and made only 24 trades. Consequently, its total profit fell considerably.
+
+This demonstrated an important trade-off between \textbf{selectivity} and the \textbf{number of available opportunities}. Higher confidence does not necessarily translate into higher total profit.
+
+
+\section{Things I Found Confusing and Want to Explore}
+
+There were two things that I found particularly difficult to understand.
+
+The first was the negative coefficient assigned to five-level imbalance in logistic regression. Initially, I expected the coefficient to be positive because five-level imbalance itself was positively correlated with the next price movement. After considering the relationship between correlated features, I understood why the two statements are not inconsistent.
+
+The second is something I still do not fully understand: what actually happens internally when we call
+
+\[
+\texttt{model.fit(X, y)}.
+\]
+
+I understand that the model learns from the training data, but I would like to explore the actual process behind it. In particular, I would like to understand how the parameters are adjusted and how the model arrives at its final predictions.
+
+My biggest surprise throughout these weeks was that a model with approximately 65\% prediction accuracy could make money with one execution strategy and lose thousands of ticks with another. It made me realise that predicting the market and trading successfully are two very different challenges.
+
+
+\section{Week 3: My Idea for Fooling the Bot}
+
+My primary idea for Week 3 is to exploit the bot's \textbf{dependence on order book imbalance}.
+
+The idea is to place a very large fake buy order at the best bid. This would artificially increase the displayed buying quantity and make the imbalance strongly positive.
+
+Since the bot relies heavily on Level-1 imbalance, it might interpret this as a strong bullish signal and place a maker order. Once the bot has reacted to the misleading information, the fake order could be cancelled.
+
+The important part is that the displayed order changes the information available to the bot without representing genuine buying interest.
+
+I think this attack could work because of four possible weaknesses:
+
+\begin{enumerate}
+    \item The bot relies heavily on Level-1 imbalance.
+    \item It cannot reliably distinguish genuine orders from orders that are likely to be cancelled.
+    \item It makes decisions based on a snapshot of the order book.
+    \item It does not explicitly account for the possibility that large displayed orders may disappear.
+\end{enumerate}
+
+This is the same idea demonstrated by the fake 500-share order experiment in Week 1, where imbalance increased from 0.20 to 0.93.
+
+Another idea worth exploring is \textbf{quote flickering}. Instead of placing one large order and keeping it in the order book, an attacker could repeatedly add and cancel large displayed orders. This would cause the observed imbalance to change rapidly.
+
+It would be interesting to see whether the bot reacts to these temporary changes or whether it is able to distinguish persistent liquidity from orders that disappear almost immediately.
+
+I would primarily like to experiment with the first strategy and use quote flickering as an alternative approach.
+
+
+\section*{Conclusion}
+
+The first three weeks helped me understand that a trading bot involves much more than training a model to predict prices.
+
+I learnt how market data can be analysed, how order books influence execution prices, how machine learning models identify patterns and why execution costs can completely change the profitability of a strategy.
+
+The most interesting part for me was realising that the same information used by a bot to make predictions could potentially be manipulated to influence its decisions.
+
+I look forward to exploring this further in Week 3 and testing whether the weaknesses identified in these experiments can actually be used to fool the trading bot.
+
+\end{document}
